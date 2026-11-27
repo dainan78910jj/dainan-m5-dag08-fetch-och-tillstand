@@ -32,7 +32,14 @@ export async function hamtaJson(
 // 2. Hämta menyn från "data/meny.json" med hamtaJson.
 //    Är svaret inte en array: kasta new Error("Menyn hade ett oväntat format").
 export async function hamtaMeny(fetchFn: FetchFn = fetch): Promise<Ratt[]> {
-  // TODO
+  let response;
+  response = await hamtaJson("data/meny.json", fetchFn);
+
+  if (!Array.isArray(response)) {
+    throw new Error("Menyn hade ett oväntat format");
+  } else {
+    return response;
+  }
 }
 
 // 3. Hämta aktuellt väder från Open-Meteo.
@@ -45,7 +52,33 @@ export async function hamtaVader(
   lon: number,
   fetchFn: FetchFn = fetch,
 ): Promise<Vader> {
-  // TODO
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto`;
+
+  const response: unknown = await hamtaJson(url, fetchFn);
+
+  if (
+    typeof response === "object" &&
+    response !== null &&
+    "current" in response
+  ) {
+    const current = response.current;
+
+    if (
+      typeof current === "object" &&
+      current !== null &&
+      "temperature_2m" in current &&
+      "wind_speed_10m" in current &&
+      "weather_code" in current
+    ) {
+      return {
+        temperatur: current.temperature_2m as number,
+        vindhastighet: current.wind_speed_10m as number,
+        kod: current.weather_code as number,
+      };
+    }
+  }
+
+  throw new Error("Oväntat svar från väder-API:et");
 }
 
 // 4. Översätt en väderkod (WMO) till svensk text:
