@@ -21,9 +21,10 @@ export async function hamtaJson(
     throw new Error(`Kunde inte nå servern. Kontrollera din anslutning.`);
   }
 
-  const { ok, status, json } = response;
+  const { ok, status } = response;
+
   if (ok) {
-    return await json();
+    return response.json();
   } else {
     throw new Error(`Servern svarade ${status}`);
   }
